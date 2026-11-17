@@ -71,6 +71,19 @@ impl<E: Default> Default for Builder<E> {
 }
 
 impl<E> Builder<E> {
+    /// Install the same bounded serialization observer before protocol selection.
+    #[cfg(any(feature = "http1", feature = "http2"))]
+    pub fn serialization_observer(
+        &mut self,
+        observer: std::sync::Arc<dyn hyper::serialization::SerializationObserver>,
+    ) -> &mut Self {
+        #[cfg(feature = "http1")]
+        self.http1.serialization_observer(observer.clone());
+        #[cfg(feature = "http2")]
+        self.http2.serialization_observer(observer);
+        self
+    }
+
     /// Create a new auto connection builder.
     ///
     /// `executor` parameter should be a type that implements
