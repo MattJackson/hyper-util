@@ -71,16 +71,17 @@ impl<E: Default> Default for Builder<E> {
 }
 
 impl<E> Builder<E> {
-    /// Install the same bounded serialization observer before protocol selection.
+    /// Label every byte the connection encodes, whichever protocol it turns out to speak
+    /// (see `hyper::serialization::Labels`).
     #[cfg(any(feature = "http1", feature = "http2"))]
-    pub fn serialization_observer(
+    pub fn labels(
         &mut self,
-        observer: std::sync::Arc<dyn hyper::serialization::SerializationObserver>,
+        labels: std::sync::Arc<dyn hyper::serialization::Labels>,
     ) -> &mut Self {
         #[cfg(feature = "http1")]
-        self.http1.serialization_observer(observer.clone());
+        self.http1.labels(labels.clone());
         #[cfg(feature = "http2")]
-        self.http2.serialization_observer(observer);
+        self.http2.labels(labels);
         self
     }
 
